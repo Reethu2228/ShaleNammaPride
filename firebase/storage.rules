@@ -1,0 +1,17 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isApprovedSchoolAdmin(schoolId) {
+      return request.auth != null
+        && request.auth.token.approvedAdmin == true
+        && request.auth.token.schoolId == schoolId;
+    }
+
+    match /schools/{schoolId}/{module}/{fileName} {
+      allow read: if true;
+      allow write: if isApprovedSchoolAdmin(schoolId)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Open project in Android Studio and click 'Sync Project'. Android Studio will automatically download the required Gradle wrapper files.

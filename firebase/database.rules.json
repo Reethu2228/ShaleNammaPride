@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "adminProfiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
+    "schools": {
+      "$schoolId": {
+        ".read": true,
+        "meals": {
+          "$date": {
+            ".write": "auth != null && root.child('adminProfiles').child(auth.uid).child('approved').val() == true && root.child('adminProfiles').child(auth.uid).child('schoolId').val() == $schoolId && !data.exists()",
+            ".validate": "newData.hasChildren(['id','schoolId','menu','imageUrl','date','uploadedAt']) && newData.child('schoolId').val() == $schoolId && newData.child('date').val() == $date && newData.child('menu').isString() && newData.child('menu').val().length > 0 && newData.child('menu').val().length <= 300"
+          }
+        },
+        "gallery": {
+          "$itemId": {
+            ".write": "auth != null && root.child('adminProfiles').child(auth.uid).child('approved').val() == true && root.child('adminProfiles').child(auth.uid).child('schoolId').val() == $schoolId",
+            ".validate": "newData.hasChildren(['schoolId','imageUrl','caption','category','createdAt']) && newData.child('schoolId').val() == $schoolId"
+          }
+        },
+        "achievements": {
+          "$itemId": {
+            ".write": "auth != null && root.child('adminProfiles').child(auth.uid).child('approved').val() == true && root.child('adminProfiles').child(auth.uid).child('schoolId').val() == $schoolId",
+            ".validate": "newData.hasChildren(['schoolId','studentName','title','description','category','achievedAt']) && newData.child('schoolId').val() == $schoolId"
+          }
+        },
+        "feedback": {
+          "$feedbackId": {
+            ".write": "!data.exists() && newData.hasChildren(['schoolId','category','message','anonymous','status','createdAt']) && newData.child('schoolId').val() == $schoolId && newData.child('message').isString() && newData.child('message').val().length >= 10 && newData.child('message').val().length <= 1000 && (!newData.child('anonymous').val() || !newData.child('displayName').exists())",
+            ".validate": "newData.child('phone').exists() == false && newData.child('email').exists() == false && newData.child('uid').exists() == false && newData.child('ip').exists() == false"
+          }
+        }
+      }
+    }
+  }
+}
